@@ -1,0 +1,1 @@
+{"description":"TAP-02 netlist generator + simulator for TapeGate Agent (TapeOut circuits: two-input 16-bit comparators + signal consensus).","engines":{"node":">=22"},"name":"tapegate-circuits","private":true,"scripts":{"conformance":"node scripts/conformance.ts","generate":"node src/generate.ts","test":"node --test test/*.test.ts"},"type":"module","version":"0.1.0"}
