@@ -1,0 +1,14 @@
+# Secrets — never commit keys or env files
+keys/
+.env
+*.key
+
+# Node
+node_modules/
+dist/
+
+# Foundry (lib/ holds forge-std — restore with: forge install foundry-rs/forge-std)
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
