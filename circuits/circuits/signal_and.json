@@ -1,0 +1,13 @@
+{
+  "name": "signal_and",
+  "kind": "and3",
+  "description": "Strategy consensus: passes (1) only when trend OK AND volatility OK AND liquidity OK.",
+  "inputLayout": "input 0: trend OK; input 1: volatility OK; input 2: liquidity OK",
+  "nIn": 3,
+  "nOut": 1,
+  "gates": 4,
+  "netlistBytes": 28,
+  "netlist": "0x00000002000003000000050000050000000600000400000007000007",
+  "generatedBy": "node circuits/src/generate.ts",
+  "spec": "TAP-02"
+}
