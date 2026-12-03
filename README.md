@@ -45,7 +45,7 @@ pool price ──> strategy (trend / volatility / liquidity signals)
 | `agent/` | The agent: market loop, three-signal strategy, Guardian client, Telegram control, verdict dashboard (TypeScript + viem). Adapted from the HSKSwap Agent pattern. |
 | `docs/` | `EVAL-ABI.md` — the TapeOut calling convention, verified three ways. |
 
-## The four circuits (generated, not yet taped out — Day 2)
+## The four circuits (generated Day 1, taped out Day 2 — circuit ids 1–4 on the TapeGate processor)
 
 | Circuit | Inputs | Passes when | Gates |
 |---|---|---|---|
@@ -63,8 +63,9 @@ pool price ──> strategy (trend / volatility / liquidity signals)
 | Uniswap V3 factory | `0x4B2ab38DBF28D31D467aA8993f6c2585981D6804` |
 | Uniswap V3 SwapRouter02 | `0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA` |
 | WOKB/USDT0 pool (fee 500) | `0xe3BE6A0137f1b0602Fc1a4841686f43B340a5082` |
-| TapeGate processor | *(Day 2 — after tape-out)* |
-| TapeGateGuardian | *(Day 3 — after deployment)* |
+| TapeGate processor | `0xB57A16b229594393D6aed95FD3279442c470De8d` (circuits: size_le = 1, slippage_le = 2, daily_le = 3, signal_and = 4) |
+| Transistors (TGATE, ERC-1155) | `0x169F50e4aC4cDD78d3C0D14B074cfBeF029Bf1A3` |
+| TapeGateGuardian | `0x301354bC1bF1a78C35194c2d10d4F1b3649dafc0` |
 | TapeGate agent wallet | `0x2e69A524fdA9fa745AB7Db34b793a5d231390385` |
 
 ## Run the tests
@@ -93,7 +94,7 @@ agent loop skeleton, market-data polling, SMA strategy shape, Telegram /
 dashboard patterns — from HSKSwap Agent (HashKey Chain Horizon) and
 HL Paper Trader (Even Realities).
 
-**New in this event (3–7 Dec)**: the entire TapeOut layer (netlist
+**New in this event (2–7 Dec)**: the entire TapeOut layer (netlist
 generator, 4 circuits, tape-out), the Guardian contract, the X Layer port,
 the circuit-verdict UX (diagnostic bitmask in Telegram + dashboard,
 public eval-replay), and the DeWEB dashboard packaging.
@@ -102,9 +103,31 @@ public eval-replay), and the DeWEB dashboard packaging.
 
 Day 1 (2 Dec): eval ABI pinned and reproduced live; netlist generator +
 simulator + tests green; Guardian compiles with 18/18 unit tests and 5/5
-fork tests green; agent scaffold runs against the live pool. Tape-out and
-deployment wait for the agent wallet to be funded with a small OKB + BEM
-balance on X Layer. See [BUILDLOG.md](BUILDLOG.md).
+fork tests green; agent scaffold runs against the live pool.
+
+Day 2 (3 Dec): wallet funded with 0.11793309 OKB; BEM acquired on X Layer
+(Uniswap V3 BEM/WOKB pool); processor created; all 4 circuits taped out
+(ids 1–4) and eval-verified live; Guardian deployed and wired, with
+passing and rejecting `checkTrade` verdicts reproduced on-chain. Full
+record in [day2-run-log.md](day2-run-log.md).
+
+Day 3 (3 Dec): demo principal funded (BNB → USDT on BSC, Meson bridge →
+49.49 USDT0 on X Layer); **live gated swaps executed through the
+Guardian** — a compliant 15 USDT0 → WOKB fill, an oversize 25 USDT0 swap
+rejected on-chain with `TapeGateRejected(1)`, and the sell-back fill.
+Full record in [day3-run-log.md](day3-run-log.md).
+
+Day 4 (3 Dec, ahead of schedule): live verdict dashboard in
+[dashboard/](dashboard/) (static, GitHub Pages-ready, reads X Layer
+mainnet via public RPC); the same dashboard **published as a DeWEB
+(TAP-10) site** in [deweb/](deweb/) — live at
+https://1-0xB57A16b229594393D6aed95FD3279442c470De8d.tapekit.org/
+(container `0xC8888e01dAf0E3386EDD8E1986527067b7535620`, content SHA-256
+`fdea6d85…a233ad`, on-chain read-back byte-identical; full record in
+[deweb-publish-log.md](deweb-publish-log.md)); demo video rendered from
+the real Day-2/Day-3 data (1:43, 1920×1080); submission package
+send-ready in [submission-package.md](submission-package.md). See also
+[BUILDLOG.md](BUILDLOG.md).
 
 ## License
 

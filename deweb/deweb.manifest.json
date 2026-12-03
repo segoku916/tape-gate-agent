@@ -1,0 +1,23 @@
+{
+  "name": "tapegate",
+  "version": "1.0.0",
+  "protocol": "TAP-10",
+  "target_network": "OKX X Layer (Chain ID: 196)",
+  "entry": "index.html",
+  "sha256": "fdea6d857064d3a92a60ea02313c7d5f24603bff02c01a40ef4cf408f9a233ad",
+  "files": [
+    {
+      "path": "index.html",
+      "size": 15303,
+      "sha256": "fdea6d857064d3a92a60ea02313c7d5f24603bff02c01a40ef4cf408f9a233ad"
+    }
+  ],
+  "tapeout_integration": {
+    "circuit_container_id": 1,
+    "circuit_name": "size_le",
+    "processor": "0xB57A16b229594393D6aed95FD3279442c470De8d",
+    "container": "0xC8888e01dAf0E3386EDD8E1986527067b7535620",
+    "deweb_gateway": "1-0xB57A16b229594393D6aed95FD3279442c470De8d.tapekit.org"
+  },
+  "publish_status": "PUBLISHED 3 Dec 2026 — container opened (0.08 OKB opener fee, funded from demo USDT0), index.html stored on-chain, read-back byte-identical; live at https://1-0xB57A16b229594393D6aed95FD3279442c470De8d.tapekit.org/ — see ../deweb-publish-log.md"
+}

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TapeGate Agent — Live Verdict Dashboard · X Layer</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#10151e; --panel2:#0d1119; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --green:#3fb950; --red:#f85149;
+    --cyan:#58a6ff; --yellow:#d29922; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+  a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-bottom:6px}
+  h1{font-size:34px;margin:0;letter-spacing:.2px}
+  h1 .gate{color:var(--green)}
+  .tag{color:var(--muted);font-size:16px;margin:6px 0 0}
+  .chain{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted);
+         border:1px solid var(--border);border-radius:999px;padding:6px 14px;background:var(--panel)}
+  .chain b{color:var(--green);font-weight:600}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px 22px}
+  .card h2{font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 14px}
+  .addr{font-family:var(--mono);font-size:13.5px;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{ text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+  td{padding:8px;border-bottom:1px solid #1c2330;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .mono{font-family:var(--mono);font-size:13px}
+  .num{font-family:var(--mono);text-align:right;white-space:nowrap}
+  .badge{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;
+         padding:3px 10px;border-radius:999px;letter-spacing:.4px}
+  .pass{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.5)}
+  .rej{background:rgba(248,81,73,.13);color:var(--red);border:1px solid rgba(248,81,73,.5)}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1c2330;font-size:15px}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--muted)} .kv .v{font-family:var(--mono);font-size:14px;text-align:right}
+  .full{grid-column:1/-1}
+  .status{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:14px}
+  .status .err{color:var(--red)}
+  button{background:var(--panel);color:var(--text);border:1px solid var(--border);
+         border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--cyan)}
+  .foot{color:var(--muted);font-size:13.5px;margin-top:22px;line-height:1.55}
+  .skel{color:var(--muted);font-family:var(--mono);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Tape<span class="gate">Gate</span> Agent</h1>
+      <p class="tag">Every trade must pass the user's own TapeOut circuits — or it never happens.
+         Live state, read straight from X Layer mainnet.</p>
+    </div>
+    <div class="chain">X Layer · chain 196 · <b id="live-dot">connecting…</b></div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>TapeOut processor — the user's circuits</h2>
+      <div class="kv"><span class="k">Processor</span>
+        <span class="v"><a id="proc-link" target="_blank" rel="noopener">0xB57A…De8d</a></span></div>
+      <div class="kv"><span class="k">Circuits taped out</span><span class="v" id="next-id">…</span></div>
+      <table style="margin-top:10px">
+        <thead><tr><th>Id</th><th>Circuit</th><th>Rule</th><th style="text-align:right">In/Out</th><th style="text-align:right">NAND gates</th></tr></thead>
+        <tbody id="circuits"><tr><td colspan="5" class="skel">reading circuitInfo(1…4) from chain…</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Guardian — the gatekeeper contract</h2>
+      <div class="kv"><span class="k">Guardian</span>
+        <span class="v"><a id="guard-link" target="_blank" rel="noopener">0x3013…afc0</a></span></div>
+      <div class="kv"><span class="k">Wired circuits (size · slippage · daily · signal)</span>
+        <span class="v" id="wiring">…</span></div>
+      <div class="kv"><span class="k">Per-trade size cap</span><span class="v" id="cap-size">…</span></div>
+      <div class="kv"><span class="k">Slippage cap</span><span class="v" id="cap-slip">…</span></div>
+      <div class="kv"><span class="k">Daily cap</span><span class="v" id="cap-daily">…</span></div>
+      <div class="kv"><span class="k">Spent today (agent wallet)</span><span class="v" id="spent">…</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Agent wallet balances (live)</h2>
+      <div class="kv"><span class="k">Wallet</span>
+        <span class="v"><a id="wallet-link" target="_blank" rel="noopener">0x2e69…0385</a></span></div>
+      <div id="balances"><div class="skel" style="padding-top:8px">reading balances…</div></div>
+    </section>
+
+    <section class="card">
+      <h2>How a verdict works</h2>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:var(--text)">
+        Before any swap, the Guardian runs <span class="mono">processor.eval()</span> on all four
+        circuits with the trade's real size, quoted slippage, today's spend and the strategy
+        signals. All four must output 1. If any outputs 0, the swap reverts with
+        <span class="mono" style="color:var(--red)">TapeGateRejected(bits)</span> — the bitmask
+        names the failed check (1 size · 2 slippage · 4 daily · 8 signal) and no funds move.
+        <span style="color:var(--muted)">eval() is a free read call: anyone can replay every
+        verdict below and get the same answer.</span>
+      </p>
+    </section>
+
+    <section class="card full">
+      <h2>Verdict trail — Day 3 live gated swaps (3 Dec 2026)</h2>
+      <table>
+        <thead><tr><th>Trade</th><th>Verdict</th><th>Detail</th><th style="text-align:right">Tx</th></tr></thead>
+        <tbody id="trades"></tbody>
+      </table>
+      <div class="status" id="status">live sections refresh automatically · history is the on-chain record of 3 Dec 2026</div>
+      <div style="margin-top:10px"><button id="refresh">↻ Refresh live state</button></div>
+    </section>
+  </div>
+
+  <p class="foot">
+    TapeGate Agent — built for the X Layer TapeOut Accelerate hackathon (OKX Build X).
+    Non-custodial: funds stay in the user's wallet; the Guardian only routes a swap after the
+    circuits approve it. Source:
+    <a href="https://github.com/segoku916/tape-gate-agent" target="_blank" rel="noopener">github.com/segoku916/tape-gate-agent</a> ·
+    Tape-out provenance: processor created in tx
+    <a href="https://www.oklink.com/xlayer/tx/0xaa30aa244fd26773f1f023e3d45b3d1c8f64e26cd32dc012267e11511e97caf9" target="_blank" rel="noopener">0xaa30…caf9</a>,
+    Guardian deployed in tx
+    <a href="https://www.oklink.com/xlayer/tx/0x9dc347b963d2c8b23df343aeb74e830ef69365596a12a89971d3e70440d66f4d" target="_blank" rel="noopener">0x9dc3…6f4d</a>.
+  </p>
+</div>
+
+<script>
+"use strict";
+/* ---- config: every address below is live on X Layer mainnet (chain 196) ---- */
+var RPCS = ["https://xlayerrpc.okx.com", "https://rpc.xlayer.tech"];
+var PROCESSOR = "0xB57A16b229594393D6aed95FD3279442c470De8d";
+var GUARDIAN  = "0x301354bC1bF1a78C35194c2d10d4F1b3649dafc0";
+var WALLET    = "0x2e69A524fdA9fa745AB7Db34b793a5d231390385";
+var TRANSISTORS = "0x169F50e4aC4cDD78d3C0D14B074cfBeF029Bf1A3";
+var USDT0 = "0x779Ded0c9e1022225f8E0630b35a9b54bE713736";
+var BEM   = "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952";
+var POOL  = "0xe3BE6A0137f1b0602Fc1a4841686f43B340a5082"; /* WOKB/USDT0, fee 500 */
+var EXPLORER = "https://www.oklink.com/xlayer";
+
+/* function selectors (keccak-verified) */
+var SEL = {
+  circuitInfo: "0x084d60f1", nextId: "0x61b8ce8c", circuits: "0x5f48772d",
+  capsOf: "0xe676bcd4", dayIndex: "0x9646dec6", spentOnDay: "0xcafb383e",
+  balanceOf: "0x70a08231", balanceOf1155: "0x00fdd58e",
+  token0: "0x0dfe1681", token1: "0xd21220a7"
+};
+
+var CIRCUIT_META = [
+  {id:1, name:"size_le",     rule:"trade size ≤ per-trade cap"},
+  {id:2, name:"slippage_le", rule:"quoted slippage ≤ cap (bps)"},
+  {id:3, name:"daily_le",    rule:"spent today + size ≤ daily cap"},
+  {id:4, name:"signal_and",  rule:"trend ∧ volatility ∧ liquidity"}
+];
+
+var TRADES = [
+  {label:"15 USDT0 → WOKB", verdict:"pass",
+   detail:"Compliant swap (size 15 ≤ cap 20). Filled: +0.171646505385984105 WOKB. TradeChecked bits = 0.",
+   tx:"0x66cf0a07600e2d96ac9c5d2c649816909644668bc5f5c3ff779d4ac9b4cea4c4", block:77493646},
+  {label:"25 USDT0 → WOKB", verdict:"rej",
+   detail:"Oversize (size 25 > cap 20). Reverted on-chain: TapeGateRejected(1) — the size circuit fired alone; no funds moved.",
+   tx:"0xf988069dd28561c58fc94ead21c8bb3fd3f9c221f118d6270091ffd7df336cd6", block:77493692},
+  {label:"0.171647 WOKB → USDT0", verdict:"pass",
+   detail:"Sell-back through the same gate. Filled: +14.983541 USDT0. Round-trip cost 0.016459 USDT0.",
+   tx:"0x7fa3de3b68419d064916fff17a78918a1a5f34dd603fe2a61564eacc27fd98df", block:77493732}
+];
+
+/* ---- minimal JSON-RPC client (no dependencies) ---- */
+function rpc(method, params) {
+  var chain = Promise.reject(new Error("init"));
+  RPCS.forEach(function(url){
+    chain = chain.catch(function(){
+      return fetch(url, {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({jsonrpc:"2.0", id:1, method:method, params:params})})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if (j.error) throw new Error(j.error.message); return j.result; });
+    });
+  });
+  return chain;
+}
+function pad32(hexNoPrefix){ while (hexNoPrefix.length < 64) hexNoPrefix = "0" + hexNoPrefix; return hexNoPrefix; }
+function encUint(n){ return pad32(BigInt(n).toString(16)); }
+function encAddr(a){ return pad32(a.toLowerCase().replace("0x","")); }
+function call(to, data){ return rpc("eth_call", [{to:to, data:data}, "latest"]); }
+function words(hex){ var out=[], h = hex.replace("0x",""); for (var i=0;i+64<=h.length;i+=64) out.push(BigInt("0x"+h.slice(i,i+64))); return out; }
+function addrOf(word){ return "0x" + word.toString(16).padStart(64,"0").slice(24); }
+function fmt(raw, decimals, maxFrac){
+  var neg = raw < 0n; if (neg) raw = -raw;
+  var base = 10n ** BigInt(decimals);
+  var whole = raw / base, frac = (raw % base).toString().padStart(decimals,"0").slice(0, maxFrac);
+  frac = frac.replace(/0+$/,"");
+  return (neg?"-":"") + whole.toString() + (frac ? "." + frac : "");
+}
+function $(id){ return document.getElementById(id); }
+function shortTx(h){ return h.slice(0,8) + "…" + h.slice(-4); }
+
+/* ---- static history ---- */
+(function renderTrades(){
+  $("trades").innerHTML = TRADES.map(function(t){
+    var badge = t.verdict === "pass" ? '<span class="badge pass">✓ PASSED</span>'
+                                     : '<span class="badge rej">✕ REJECTED</span>';
+    return "<tr><td class='mono'>" + t.label + "</td><td>" + badge + "</td>" +
+           "<td>" + t.detail + "<br><span class='skel'>block " + t.block + "</span></td>" +
+           "<td class='num'><a target='_blank' rel='noopener' href='" + EXPLORER + "/tx/" + t.tx + "'>" +
+           shortTx(t.tx) + "</a></td></tr>";
+  }).join("");
+  $("proc-link").href = EXPLORER + "/address/" + PROCESSOR;
+  $("guard-link").href = EXPLORER + "/address/" + GUARDIAN;
+  $("wallet-link").href = EXPLORER + "/address/" + WALLET;
+})();
+
+/* ---- live reads ---- */
+function loadLive(){
+  $("live-dot").textContent = "connecting…";
+  var jobs = [
+    /* circuits */
+    Promise.all(CIRCUIT_META.map(function(c){ return call(PROCESSOR, SEL.circuitInfo + encUint(c.id)); }))
+      .then(function(res){
+        $("circuits").innerHTML = CIRCUIT_META.map(function(c, i){
+          var w = words(res[i]);
+          return "<tr><td class='mono'>" + c.id + "</td><td class='mono'>" + c.name + "</td><td>" + c.rule +
+                 "</td><td class='num'>" + w[0] + " / " + w[1] + "</td><td class='num'>" + w[3] + "</td></tr>";
+        }).join("");
+      }),
+    call(PROCESSOR, SEL.nextId).then(function(r){ $("next-id").textContent = words(r)[0].toString() + " (ids 1–4 live)"; }),
+    /* guardian wiring + caps */
+    call(GUARDIAN, SEL.circuits).then(function(r){
+      var w = words(r);
+      $("wiring").textContent = "#" + w[1] + " · #" + w[2] + " · #" + w[3] + " · #" + w[4] + (w[5] === 1n ? " · set ✓" : "");
+    }),
+    call(GUARDIAN, SEL.capsOf + encAddr(WALLET)).then(function(r){
+      var w = words(r);
+      $("cap-size").textContent = w[0].toString() + " tokens / trade";
+      $("cap-slip").textContent = w[1].toString() + " bps (" + (Number(w[1]) / 100) + "%)";
+      $("cap-daily").textContent = w[2].toString() + " tokens / day";
+    }),
+    call(GUARDIAN, SEL.dayIndex).then(function(r){
+      var day = words(r)[0];
+      return call(GUARDIAN, SEL.spentOnDay + encAddr(WALLET) + encUint(day)).then(function(r2){
+        $("spent").textContent = words(r2)[0].toString() + " tokens (day " + day.toString() + ")";
+      });
+    }),
+    /* balances */
+    Promise.all([
+      rpc("eth_getBalance", [WALLET, "latest"]),
+      call(USDT0, SEL.balanceOf + encAddr(WALLET)),
+      call(BEM, SEL.balanceOf + encAddr(WALLET)),
+      call(POOL, SEL.token1),
+      call(TRANSISTORS, SEL.balanceOf1155 + encAddr(WALLET) + encUint(0))
+    ]).then(function(res){
+      var wokb = addrOf(words(res[3])[0]);
+      return call(wokb, SEL.balanceOf + encAddr(WALLET)).then(function(wb){
+        var rows = [
+          ["OKB (gas)", fmt(BigInt(res[0]), 18, 6)],
+          ["USDT0", fmt(words(res[1])[0], 6, 6)],
+          ["WOKB", fmt(words(wb)[0], 18, 6)],
+          ["BEM", fmt(words(res[2])[0], 8, 6)],
+          ["NAND transistors (spare)", words(res[4])[0].toString()]
+        ];
+        $("balances").innerHTML = rows.map(function(x){
+          return "<div class='kv'><span class='k'>" + x[0] + "</span><span class='v'>" + x[1] + "</span></div>";
+        }).join("");
+      });
+    })
+  ];
+  Promise.allSettled(jobs).then(function(out){
+    var failed = out.filter(function(o){ return o.status === "rejected"; }).length;
+    var now = new Date().toLocaleTimeString();
+    if (failed === 0) {
+      $("live-dot").textContent = "live · updated " + now;
+      $("status").innerHTML = "live sections refresh automatically · history is the on-chain record of 3 Dec 2026";
+    } else {
+      $("live-dot").textContent = "RPC partially unreachable";
+      $("status").innerHTML = "<span class='err'>" + failed + " live read(s) failed — public RPC unreachable from this browser; history below is unaffected.</span>";
+    }
+  });
+}
+$("refresh").addEventListener("click", loadLive);
+loadLive();
+setInterval(loadLive, 30000);
+</script>
+</body>
+</html>
